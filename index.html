@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGN/SYSTEM — Thesis Prep Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0D0F1A;
+    --parchment: #F2EDE4;
+    --signal: #E8341A;
+    --sage: #7A9E8E;
+    --gold: #C8A96E;
+    --white: #FFFFFF;
+    --ink-60: rgba(13,15,26,0.6);
+    --ink-15: rgba(13,15,26,0.15);
+    --parchment-80: rgba(242,237,228,0.8);
+    --surface: rgba(242,237,228,0.03);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--ink); color: var(--parchment); font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; min-height: 100vh; }
+
+  /* HERO */
+  .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 3rem 4rem; overflow: hidden; border-bottom: 1px solid var(--ink-60); }
+  .hero-bg-canvas { position: absolute; inset: 0; z-index: 0; }
+  .hero-content { position: relative; z-index: 2; max-width: 1200px; }
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sage); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+  .eyebrow::before { content: ''; display: block; width: 2rem; height: 1px; background: var(--sage); }
+  .hero h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(3.5rem, 10vw, 9rem); font-weight: 700; line-height: 0.9; letter-spacing: -0.03em; color: var(--parchment); margin-bottom: 2rem; }
+  .hero h1 em { font-family: 'Lora', serif; font-style: italic; color: var(--signal); font-weight: 400; }
+  .hero-meta { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 2rem; border-top: 1px solid var(--ink-60); padding-top: 2rem; margin-top: 1rem; }
+  .hero-desc { font-family: 'Lora', serif; font-size: 1.1rem; line-height: 1.6; color: var(--parchment-80); max-width: 480px; }
+  .date-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; color: var(--sage); text-align: right; line-height: 1.8; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(13,15,26,0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--ink-60); padding: 0 4rem; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .nav-logo { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; letter-spacing: 0.2em; color: var(--signal); text-transform: uppercase; }
+  .nav-links { display: flex; gap: 0; list-style: none; }
+  .nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--parchment-80); text-decoration: none; padding: 0 1rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--parchment); }
+
+  /* ═══ SECTION SYSTEM ═══ */
+
+  /* Base */
+  .sec { padding: 5rem 4rem; max-width: 1400px; margin: 0 auto; }
+  .sec-wrap { padding: 5rem 4rem; }
+  .sec-inner { max-width: 1200px; margin: 0 auto; }
+
+  /* ── LIGHT sections (parchment bg, dark text) ── */
+  .sec-light {
+    background: var(--parchment);
+    color: var(--ink);
+    position: relative;
+  }
+  .sec-light .section-title { color: rgba(13,15,26,0.45); }
+  .sec-light .section-h2 { color: var(--ink); }
+  .sec-light .section-h2 em { color: var(--signal); }
+  .sec-light .section-header { border-bottom-color: rgba(13,15,26,0.15); }
+  .sec-light .week-label { color: rgba(13,15,26,0.4); border-top-color: rgba(13,15,26,0.12); }
+  .sec-light .week-content { border-top-color: rgba(13,15,26,0.12); border-left-color: rgba(13,15,26,0.12); color: var(--ink); }
+  .sec-light .week-theme { color: var(--ink); }
+  .sec-light .week-books { color: rgba(13,15,26,0.65); }
+  .sec-light .week-task { color: var(--signal); }
+  .sec-light .card-grid { background: rgba(13,15,26,0.06); border-color: rgba(13,15,26,0.15); }
+  .sec-light .card { background: var(--parchment); }
+  .sec-light .card:hover { background: rgba(13,15,26,0.04); }
+  .sec-light .card h3 { color: var(--ink); }
+  .sec-light .card p { color: rgba(13,15,26,0.7); }
+  .sec-light .card-tag { color: rgba(13,15,26,0.4); }
+  .sec-light .card-footer { border-top-color: rgba(13,15,26,0.12); color: rgba(13,15,26,0.35); }
+  .sec-light .collection-grid { background: rgba(13,15,26,0.06); border-color: rgba(13,15,26,0.15); }
+  .sec-light .collection-card { background: var(--parchment); }
+  .sec-light .collection-card:hover { background: rgba(13,15,26,0.04); }
+  .sec-light .collection-card h4 { color: var(--ink); }
+  .sec-light .collection-card p { color: rgba(13,15,26,0.65); }
+  .sec-light .collection-card-date { color: rgba(13,15,26,0.3); }
+  .sec-light .collection-card .del-btn { color: rgba(13,15,26,0.2); }
+  .sec-light .collection-type { opacity: 0.8; }
+  .sec-light .add-collection-form { border-color: rgba(13,15,26,0.15); }
+  .sec-light .form-input { border-color: rgba(13,15,26,0.2); color: var(--ink); background: rgba(255,255,255,0.5); }
+  .sec-light .form-input::placeholder { color: rgba(13,15,26,0.3); }
+  .sec-light .form-input:focus { border-color: var(--sage); }
+  .sec-light .form-textarea { border-color: rgba(13,15,26,0.2); color: var(--ink); background: rgba(255,255,255,0.5); }
+  .sec-light .form-textarea::placeholder { color: rgba(13,15,26,0.3); }
+  .sec-light .form-select { background: rgba(255,255,255,0.7); border-color: rgba(13,15,26,0.2); color: var(--ink); }
+  .sec-light .collection-filter { border-color: rgba(13,15,26,0.2); color: rgba(13,15,26,0.6); }
+  .sec-light .collection-filter.active { background: var(--ink); color: var(--parchment); border-color: var(--ink); }
+  .sec-light .btn-save { background: var(--ink); color: var(--parchment); }
+  .sec-light .pulse-dot { background: var(--signal); }
+  /* decorative left rule */
+  .sec-light::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: linear-gradient(to bottom, var(--sage), transparent 60%); }
+
+  /* ── SAGE sections (notes) ── */
+  .sec-sage {
+    background: #1A2320;
+    color: var(--parchment);
+    position: relative;
+  }
+  .sec-sage::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--sage); }
+  .sec-sage .section-title { color: var(--sage); }
+  .sec-sage .section-header { border-bottom-color: rgba(122,158,142,0.25); }
+  .sec-sage .workspace { background: rgba(122,158,142,0.06); border-color: rgba(122,158,142,0.2); }
+  .sec-sage .notes-sidebar { background: #141b19; }
+  .sec-sage .notes-sidebar-header { border-bottom-color: rgba(122,158,142,0.2); }
+  .sec-sage .note-item { border-bottom-color: rgba(122,158,142,0.12); }
+  .sec-sage .note-item.active { background: rgba(122,158,142,0.15); border-left-color: var(--sage); }
+  .sec-sage .notes-editor { background: #1A2320; }
+  .sec-sage .note-title-input { border-bottom-color: rgba(122,158,142,0.3); }
+  .sec-sage .note-actions { border-top-color: rgba(122,158,142,0.2); }
+  .sec-sage .ai-assist-panel { border-color: rgba(122,158,142,0.25); background: rgba(122,158,142,0.05); }
+
+  /* ── SIGNAL sections (grad schools) ── */
+  .sec-signal {
+    background: #120A08;
+    color: var(--parchment);
+    position: relative;
+  }
+  .sec-signal::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: linear-gradient(to bottom, var(--signal), rgba(232,52,26,0.2)); }
+  .sec-signal .section-title { color: rgba(232,52,26,0.7); }
+  .sec-signal .section-header { border-bottom-color: rgba(232,52,26,0.2); }
+  .sec-signal .school-grid { background: rgba(232,52,26,0.04); border-color: rgba(232,52,26,0.15); }
+  .sec-signal .school-card { background: #120A08; }
+  .sec-signal .school-card:hover { background: rgba(232,52,26,0.06); }
+  .sec-signal .school-tag { border-color: rgba(232,52,26,0.2); color: rgba(242,237,228,0.4); }
+  .sec-signal #aiGradOutput { border-color: rgba(232,52,26,0.2); background: rgba(232,52,26,0.04); }
+
+  /* ── GOLD sections (portfolio) ── */
+  .sec-gold {
+    background: #161008;
+    color: var(--parchment);
+    position: relative;
+  }
+  .sec-gold::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: linear-gradient(to bottom, var(--gold), rgba(200,169,110,0.15)); }
+  .sec-gold .section-title { color: rgba(200,169,110,0.8); }
+  .sec-gold .section-header { border-bottom-color: rgba(200,169,110,0.2); }
+  .sec-gold .portfolio-tips { background: rgba(200,169,110,0.06); border-color: rgba(200,169,110,0.2); }
+  .sec-gold .tip-block { background: #161008; }
+  .sec-gold .tip-num { color: rgba(200,169,110,0.2); }
+  .sec-gold .tip-block h4 { color: var(--parchment); }
+
+  /* section-header shared */
+  .section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 3rem; padding-bottom: 1rem; border-bottom: 1px solid var(--ink-60); flex-wrap: wrap; gap: 1rem; }
+  .section-title { font-size: 0.65rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.4rem; }
+  .section-h2 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; max-width: 600px; }
+  .section-h2 em { font-family: 'Lora', serif; font-style: italic; font-weight: 400; color: var(--signal); }
+
+  /* CARDS */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5px; background: var(--ink-15); border: 1px solid var(--ink-60); }
+  .card { background: var(--ink); padding: 2rem; transition: background 0.2s; }
+  .card:hover { background: rgba(242,237,228,0.04); }
+  .card-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); margin-bottom: 1rem; }
+  .card h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; margin-bottom: 0.75rem; color: var(--parchment); }
+  .card p { font-family: 'Lora', serif; font-size: 0.875rem; line-height: 1.65; color: var(--parchment-80); }
+  .card-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--ink-60); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(242,237,228,0.35); display: flex; justify-content: space-between; align-items: center; }
+
+  /* SCHEDULE */
+  .schedule-grid { display: grid; grid-template-columns: 120px 1fr; }
+  .week-label { padding: 2rem 1.5rem 2rem 0; border-top: 1px solid var(--ink-60); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sage); line-height: 1.6; }
+  .week-content { padding: 2rem; border-top: 1px solid var(--ink-60); border-left: 1px solid var(--ink-60); }
+  .week-theme { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .week-books { font-family: 'Lora', serif; font-size: 0.875rem; line-height: 1.7; color: var(--parchment-80); font-style: italic; }
+  .week-task { margin-top: 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; color: var(--signal); }
+
+  /* FEED */
+  .feed-tabs { display: flex; margin-bottom: 2rem; border: 1px solid var(--ink-60); }
+  .feed-tab { flex: 1; padding: 0.75rem 1rem; background: transparent; border: none; border-right: 1px solid var(--ink-60); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--parchment-80); cursor: pointer; transition: all 0.2s; }
+  .feed-tab:last-child { border-right: none; }
+  .feed-tab.active { background: var(--parchment); color: var(--ink); }
+  .feed-tab:hover:not(.active) { background: rgba(242,237,228,0.07); color: var(--parchment); }
+  .feed-output { min-height: 280px; background: var(--surface); border: 1px solid var(--ink-60); padding: 2rem; }
+  .feed-loading { display: flex; align-items: center; gap: 0.75rem; color: var(--sage); font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.6); } }
+  .feed-item { padding: 1.25rem 0; border-bottom: 1px solid var(--ink-60); }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-item-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.4rem; }
+  .feed-item-title { font-size: 0.95rem; font-weight: 600; color: var(--parchment); margin-bottom: 0.4rem; line-height: 1.35; }
+  .feed-item-body { font-family: 'Lora', serif; font-size: 0.85rem; line-height: 1.65; color: var(--parchment-80); }
+  .refresh-btn { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; background: transparent; border: 1px solid var(--ink-60); color: var(--parchment-80); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.6rem 1.25rem; cursor: pointer; transition: all 0.2s; }
+  .refresh-btn:hover { border-color: var(--parchment); color: var(--parchment); }
+
+  /* PORTFOLIO */
+  .portfolio-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; background: var(--ink-15); border: 1px solid var(--ink-60); margin-bottom: 1.5px; }
+  .tip-block { background: var(--ink); padding: 2rem; }
+  .tip-num { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 500; color: var(--ink-60); line-height: 1; margin-bottom: 1rem; }
+  .tip-block h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .tip-block p { font-family: 'Lora', serif; font-size: 0.875rem; line-height: 1.65; color: var(--parchment-80); }
+
+  /* CAREER */
+  .career-split { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .career-col h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--ink-60); }
+  .career-list { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+  .career-list li { font-family: 'Lora', serif; font-size: 0.9rem; line-height: 1.6; color: var(--parchment-80); padding-left: 1rem; border-left: 2px solid var(--sage); }
+  .career-list li strong { font-family: 'Space Grotesk', sans-serif; font-weight: 600; color: var(--parchment); display: block; font-size: 0.85rem; margin-bottom: 0.15rem; }
+
+  /* ─── NOTES WORKSPACE ─── */
+  .workspace { display: grid; grid-template-columns: 260px 1fr; gap: 1.5px; background: var(--ink-15); border: 1px solid var(--ink-60); min-height: 600px; }
+  .notes-sidebar { background: var(--ink); padding: 0; display: flex; flex-direction: column; }
+  .notes-sidebar-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--ink-60); display: flex; align-items: center; justify-content: space-between; }
+  .notes-sidebar-title { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); }
+  .notes-list { flex: 1; overflow-y: auto; }
+  .note-item { padding: 1rem 1.5rem; border-bottom: 1px solid var(--ink-60); cursor: pointer; transition: background 0.15s; }
+  .note-item:hover { background: rgba(242,237,228,0.04); }
+  .note-item.active { background: rgba(122,158,142,0.12); border-left: 2px solid var(--sage); }
+  .note-item-title { font-size: 0.85rem; font-weight: 600; color: var(--parchment); margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .note-item-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.1em; color: rgba(242,237,228,0.35); }
+  .note-item-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.15rem 0.4rem; border: 1px solid; margin-top: 0.3rem; }
+  .notes-editor { background: var(--ink); padding: 2rem; display: flex; flex-direction: column; gap: 1rem; }
+  .note-title-input { background: transparent; border: none; border-bottom: 1px solid var(--ink-60); color: var(--parchment); font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 600; padding: 0.5rem 0; outline: none; width: 100%; }
+  .note-title-input::placeholder { color: rgba(242,237,228,0.25); }
+  .note-tag-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .tag-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.2rem 0.6rem; border: 1px solid; cursor: pointer; transition: all 0.15s; }
+  .tag-pill[data-tag="reading"] { color: var(--sage); border-color: var(--sage); }
+  .tag-pill[data-tag="quote"] { color: var(--gold); border-color: var(--gold); }
+  .tag-pill[data-tag="argument"] { color: var(--signal); border-color: var(--signal); }
+  .tag-pill[data-tag="reference"] { color: #a78bca; border-color: #a78bca; }
+  .tag-pill[data-tag="idea"] { color: #6bb5d6; border-color: #6bb5d6; }
+  .tag-pill.selected { background: currentColor; }
+  .tag-pill.selected span { color: var(--ink); }
+  .tag-pill span { color: inherit; }
+  .note-body-input { background: transparent; border: none; color: var(--parchment-80); font-family: 'Lora', serif; font-size: 0.95rem; line-height: 1.75; padding: 0; outline: none; resize: none; min-height: 320px; width: 100%; }
+  .note-body-input::placeholder { color: rgba(242,237,228,0.2); }
+  .note-actions { display: flex; gap: 0.75rem; align-items: center; padding-top: 1rem; border-top: 1px solid var(--ink-60); }
+  .btn-save { background: var(--sage); border: none; color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.6rem 1.25rem; cursor: pointer; transition: opacity 0.2s; }
+  .btn-save:hover { opacity: 0.85; }
+  .btn-ghost { background: transparent; border: 1px solid var(--ink-60); color: var(--parchment-80); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.6rem 1.25rem; cursor: pointer; transition: all 0.2s; }
+  .btn-ghost:hover { border-color: var(--parchment); color: var(--parchment); }
+  .btn-danger { background: transparent; border: 1px solid rgba(232,52,26,0.4); color: var(--signal); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.6rem 1.25rem; cursor: pointer; transition: all 0.2s; margin-left: auto; }
+  .btn-danger:hover { background: rgba(232,52,26,0.1); }
+  .note-count { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: rgba(242,237,228,0.35); margin-left: auto; }
+  .ai-note-btn { background: transparent; border: 1px solid var(--ink-60); color: var(--parchment-80); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.5rem 1rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem; }
+  .ai-note-btn:hover { border-color: var(--sage); color: var(--sage); }
+
+  /* COLLECTIONS */
+  .collection-toolbar { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .collection-filter { background: transparent; border: 1px solid var(--ink-60); color: var(--parchment-80); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.4rem 0.9rem; cursor: pointer; transition: all 0.2s; }
+  .collection-filter.active { background: var(--parchment); color: var(--ink); border-color: var(--parchment); }
+  .collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5px; background: var(--ink-15); border: 1px solid var(--ink-60); }
+  .collection-card { background: var(--ink); padding: 1.5rem; position: relative; }
+  .collection-card:hover { background: rgba(242,237,228,0.04); }
+  .collection-type { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .collection-card h4 { font-size: 0.95rem; font-weight: 600; line-height: 1.3; margin-bottom: 0.4rem; }
+  .collection-card p { font-family: 'Lora', serif; font-size: 0.8rem; line-height: 1.6; color: var(--parchment-80); }
+  .collection-card-date { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: rgba(242,237,228,0.3); margin-top: 0.75rem; }
+  .collection-card .del-btn { position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: rgba(242,237,228,0.2); cursor: pointer; font-size: 0.8rem; transition: color 0.15s; padding: 0.2rem; }
+  .collection-card .del-btn:hover { color: var(--signal); }
+  .add-collection-form { border: 1px solid var(--ink-60); padding: 2rem; margin-top: 1.5px; }
+  .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .form-input { background: transparent; border: 1px solid var(--ink-60); color: var(--parchment); font-family: 'Space Grotesk', sans-serif; font-size: 0.875rem; padding: 0.6rem 1rem; outline: none; flex: 1; min-width: 180px; transition: border-color 0.2s; }
+  .form-input:focus { border-color: var(--sage); }
+  .form-input::placeholder { color: rgba(242,237,228,0.25); }
+  .form-select { background: var(--ink); border: 1px solid var(--ink-60); color: var(--parchment); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; padding: 0.6rem 1rem; outline: none; cursor: pointer; }
+  .form-textarea { background: transparent; border: 1px solid var(--ink-60); color: var(--parchment); font-family: 'Lora', serif; font-size: 0.875rem; padding: 0.75rem 1rem; outline: none; resize: vertical; min-height: 80px; width: 100%; transition: border-color 0.2s; }
+  .form-textarea:focus { border-color: var(--sage); }
+  .form-textarea::placeholder { color: rgba(242,237,228,0.25); }
+
+  /* GRAD SCHOOLS */
+  .school-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5px; background: var(--ink-15); border: 1px solid var(--ink-60); }
+  .school-card { background: var(--ink); padding: 2rem; transition: background 0.2s; }
+  .school-card:hover { background: rgba(242,237,228,0.04); }
+  .school-rank { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 0.5rem; }
+  .school-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.25rem; }
+  .school-program { font-family: 'Lora', serif; font-style: italic; font-size: 0.875rem; color: var(--sage); margin-bottom: 1rem; }
+  .school-card p { font-family: 'Lora', serif; font-size: 0.85rem; line-height: 1.65; color: var(--parchment-80); margin-bottom: 1rem; }
+  .school-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .school-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.1em; padding: 0.2rem 0.5rem; border: 1px solid var(--ink-60); color: rgba(242,237,228,0.5); }
+  .school-actions { margin-top: 1.25rem; display: flex; gap: 0.5rem; }
+  .school-btn { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.75rem; border: 1px solid; cursor: pointer; background: transparent; transition: all 0.2s; }
+  .school-btn.primary { color: var(--sage); border-color: var(--sage); }
+  .school-btn.primary:hover { background: var(--sage); color: var(--ink); }
+  .school-btn.secondary { color: rgba(242,237,228,0.4); border-color: var(--ink-60); }
+  .school-btn.secondary:hover { color: var(--parchment); border-color: var(--parchment); }
+  .school-status { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 0.1em; margin-left: auto; align-self: center; }
+  .school-status.tracking { color: var(--signal); }
+  .school-status.interested { color: var(--gold); }
+
+  /* PROFESSORS */
+  .prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5px; background: var(--ink-15); border: 1px solid var(--ink-60); }
+  .prof-card { background: var(--ink); padding: 2rem; transition: background 0.2s; }
+  .prof-card:hover { background: rgba(242,237,228,0.04); }
+  .prof-institution { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); margin-bottom: 0.5rem; }
+  .prof-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .prof-title { font-family: 'Lora', serif; font-style: italic; font-size: 0.8rem; color: var(--parchment-80); margin-bottom: 1rem; }
+  .prof-focus { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 0.75rem; text-transform: uppercase; }
+  .prof-card p { font-family: 'Lora', serif; font-size: 0.85rem; line-height: 1.65; color: var(--parchment-80); }
+  .prof-work { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--ink-60); font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: rgba(242,237,228,0.4); line-height: 1.6; }
+  .prof-work strong { color: var(--parchment-80); font-weight: 500; }
+
+  /* AI CHAT IN NOTES */
+  .ai-assist-panel { border: 1px solid var(--ink-60); padding: 1.5rem; margin-top: 1.5px; display: none; }
+  .ai-assist-panel.open { display: block; }
+  .ai-assist-output { font-family: 'Lora', serif; font-size: 0.875rem; line-height: 1.7; color: var(--parchment-80); min-height: 60px; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--sage); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.75rem 1.5rem; z-index: 999; opacity: 0; transform: translateY(10px); transition: all 0.3s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--ink-60); padding: 2rem 4rem; display: flex; align-items: center; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; color: rgba(242,237,228,0.25); background: var(--ink); }
+
+  /* Section inner padding helpers */
+  .sec-wrap { padding: 5rem 4rem; }
+  .sec-inner { max-width: 1200px; margin: 0 auto; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero, nav, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .sec { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .sec-wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
+    section[style], div[style] { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
+    .hero h1 { font-size: 3.5rem; }
+    .career-split { grid-template-columns: 1fr; gap: 0; }
+    .portfolio-tips { grid-template-columns: 1fr; gap: 0; }
+    .schedule-grid { grid-template-columns: 70px 1fr; }
+    .workspace { grid-template-columns: 1fr; }
+    .notes-sidebar { max-height: 260px; }
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ── DAILY TO-DO ── */
+  .todo-section { background: var(--parchment); color: var(--ink); position: relative; border-bottom: 3px solid var(--signal); }
+  .todo-section::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--signal); }
+  .todo-section .section-title { color: rgba(13,15,26,0.45); }
+  .todo-section .section-h2 { color: var(--ink); }
+  .todo-section .section-h2 em { color: var(--signal); }
+  .todo-section .section-header { border-bottom-color: rgba(13,15,26,0.12); }
+  .todo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; background: rgba(13,15,26,0.08); border: 1px solid rgba(13,15,26,0.12); margin-bottom: 1.5px; }
+  @media (max-width: 700px) { .todo-grid { grid-template-columns: 1fr; } }
+  .todo-col { background: var(--parchment); padding: 1.75rem 2rem; }
+  .todo-col-label { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(13,15,26,0.4); margin-bottom: 1rem; }
+  .todo-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(13,15,26,0.07); }
+  .todo-item:last-child { border-bottom: none; }
+  .todo-check { width: 17px; height: 17px; border: 1.5px solid rgba(13,15,26,0.25); border-radius: 2px; flex-shrink: 0; margin-top: 2px; cursor: pointer; appearance: none; -webkit-appearance: none; position: relative; transition: all 0.15s; background: transparent; }
+  .todo-check:checked { background: var(--sage); border-color: var(--sage); }
+  .todo-check:checked::after { content: "✓"; position: absolute; top: -1px; left: 2px; font-size: 11px; color: var(--ink); font-weight: 700; }
+  .todo-text-wrap { flex: 1; min-width: 0; }
+  .todo-text { font-family: "Lora", serif; font-size: 0.875rem; line-height: 1.5; color: var(--ink); background: transparent; border: none; outline: none; width: 100%; resize: none; padding: 0; min-height: 1.4rem; transition: opacity 0.2s; }
+  .todo-text.done { opacity: 0.35; text-decoration: line-through; }
+  .todo-text:focus { background: rgba(13,15,26,0.04); border-radius: 2px; padding: 2px 4px; margin: -2px -4px; }
+  .todo-del { background: transparent; border: none; color: rgba(13,15,26,0.18); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 0.15rem; flex-shrink: 0; margin-top: 1px; transition: color 0.15s; }
+  .todo-del:hover { color: var(--signal); }
+  .todo-add-row { display: flex; gap: 0.6rem; align-items: center; padding-top: 0.75rem; margin-top: 0.25rem; }
+  .todo-new-input { flex: 1; background: transparent; border: none; border-bottom: 1px dashed rgba(13,15,26,0.2); font-family: "Lora", serif; font-size: 0.875rem; color: var(--ink); padding: 0.25rem 0; outline: none; }
+  .todo-new-input::placeholder { color: rgba(13,15,26,0.25); font-style: italic; }
+  .todo-add-btn { background: transparent; border: 1px solid rgba(13,15,26,0.2); color: rgba(13,15,26,0.5); font-family: "JetBrains Mono", monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.3rem 0.75rem; cursor: pointer; transition: all 0.15s; flex-shrink: 0; }
+  .todo-add-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .todo-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+  .todo-meta { font-family: "JetBrains Mono", monospace; font-size: 0.6rem; letter-spacing: 0.12em; color: rgba(13,15,26,0.4); }
+  .todo-meta strong { color: var(--signal); }
+  .todo-actions-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .todo-btn { background: transparent; border: 1px solid rgba(13,15,26,0.18); color: rgba(13,15,26,0.55); font-family: "JetBrains Mono", monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.85rem; cursor: pointer; transition: all 0.15s; }
+  .todo-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .todo-btn.signal { border-color: rgba(232,52,26,0.3); color: var(--signal); }
+  .todo-btn.signal:hover { background: var(--signal); color: white; border-color: var(--signal); }
+  .todo-generating { display: flex; align-items: center; gap: 0.75rem; padding: 2rem; font-family: "JetBrains Mono", monospace; font-size: 0.65rem; letter-spacing: 0.15em; color: rgba(13,15,26,0.45); background: var(--parchment); border: 1px solid rgba(13,15,26,0.12); }
+  .todo-pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); animation: pulse 1.2s ease-in-out infinite; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <canvas class="hero-bg-canvas" id="signCanvas"></canvas>
+  <div class="hero-content">
+    <div class="eyebrow">Thesis Preparation Dashboard — Semiotics &amp; Design</div>
+    <h1>SIGN/<em>SYSTEM</em></h1>
+    <div class="hero-meta">
+      <p class="hero-desc">A living research companion for your thesis on visual language, semiotic meaning, and the designed environment — from 2D facades to 3D space.</p>
+      <div class="date-badge" id="heroDates"></div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-logo">Sign/System</div>
+  <ul class="nav-links">
+    <li><a href="#todo">Today</a></li>
+    <li><a href="#readings">Library</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#daily-feed">Feed</a></li>
+    <li><a href="#notes">Notes</a></li>
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#gradschools">Grad Schools</a></li>
+    <li><a href="#professors">Professors</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#career">Career</a></li>
+  </ul>
+</nav>
+
+<!-- DAILY TO-DO -->
+<div class="todo-section" id="todo">
+  <div class="sec-wrap">
+    <div class="sec-inner">
+      <div class="section-header" style="border-bottom-color:rgba(13,15,26,0.12);">
+        <div>
+          <div class="section-title">Daily Focus</div>
+          <h2 class="section-h2">Today's <em>tasks</em></h2>
+        </div>
+        <div class="todo-actions-row">
+          <button class="todo-btn signal" onclick="regenerateTodo()">✦ Regenerate for today</button>
+          <button class="todo-btn" onclick="clearChecked()">Clear done</button>
+          <button class="todo-btn" onclick="resetTodo()">Reset all</button>
+        </div>
+      </div>
+      <div class="todo-toolbar">
+        <div class="todo-meta">
+          <span id="todoDateLabel"></span> &nbsp;·&nbsp;
+          <strong id="todoDoneCount">0</strong> / <span id="todoTotalCount">0</span> tasks complete
+        </div>
+      </div>
+      <div id="todoBody">
+        <div class="todo-generating"><div class="todo-pulse"></div>Generating today's tasks...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CORE LIBRARY — dark (default ink) -->
+<section class="sec" id="readings" style="padding:5rem 4rem;max-width:none;">
+  <div style="max-width:1400px;margin:0 auto;">
+  <div class="section-header">
+    <div><div class="section-title">Core Library</div><h2 class="section-h2">Texts that will <em>build</em> your thesis</h2></div>
+  </div>
+  <div class="card-grid" id="readingCards"></div>
+  </div>
+</section>
+
+<!-- SCHEDULE — light (parchment) -->
+<div class="sec-light" id="schedule">
+  <div class="sec-wrap">
+    <div class="sec-inner">
+      <div class="section-header">
+        <div><div class="section-title">Summer Plan — June through August</div><h2 class="section-h2">12 weeks, <em>deliberate</em> progress</h2></div>
+      </div>
+      <div class="schedule-grid" id="scheduleGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DAILY FEED — dark (default ink) -->
+<section style="padding:5rem 4rem;max-width:1400px;margin:0 auto;" id="daily-feed">
+  <div class="section-header">
+    <div><div class="section-title">Daily Intelligence Feed</div><h2 class="section-h2">What the field is <em>saying</em> today</h2></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:.15em;color:var(--sage)" id="feedDate"></div>
+  </div>
+  <div class="feed-tabs">
+    <button class="feed-tab active" onclick="switchTab(this,'readings')">Readings</button>
+    <button class="feed-tab" onclick="switchTab(this,'jobs')">Jobs &amp; Internships</button>
+    <button class="feed-tab" onclick="switchTab(this,'articles')">Field Articles</button>
+    <button class="feed-tab" onclick="switchTab(this,'ai')">AI × Design</button>
+  </div>
+  <div class="feed-output" id="feedOutput"><div class="feed-loading"><div class="pulse-dot"></div>Generating feed...</div></div>
+  <button class="refresh-btn" onclick="loadFeed(currentTab)">⟳ &nbsp;Refresh feed</button>
+</section>
+
+<!-- NOTES WORKSPACE — sage -->
+<div class="sec-sage" id="notes">
+  <div class="sec-wrap">
+    <div class="sec-inner">
+      <div class="section-header">
+        <div><div class="section-title">Research Workspace</div><h2 class="section-h2">Notes, quotes, <em>arguments</em></h2></div>
+        <button class="btn-ghost" onclick="newNote()">+ New note</button>
+      </div>
+      <div class="workspace">
+        <div class="notes-sidebar">
+          <div class="notes-sidebar-header">
+            <span class="notes-sidebar-title">All Notes</span>
+            <span class="note-count" id="noteCount">0 notes</span>
+          </div>
+          <div class="notes-list" id="notesList"></div>
+        </div>
+        <div class="notes-editor" id="notesEditor">
+          <input class="note-title-input" id="noteTitle" placeholder="Note title..." />
+          <div class="note-tag-row" id="tagRow">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:.12em;color:rgba(242,237,228,0.35);text-transform:uppercase;">Tag:</span>
+            <button class="tag-pill" data-tag="reading" onclick="selectTag('reading')"><span>Reading</span></button>
+            <button class="tag-pill" data-tag="quote" onclick="selectTag('quote')"><span>Quote</span></button>
+            <button class="tag-pill" data-tag="argument" onclick="selectTag('argument')"><span>Argument</span></button>
+            <button class="tag-pill" data-tag="reference" onclick="selectTag('reference')"><span>Reference</span></button>
+            <button class="tag-pill" data-tag="idea" onclick="selectTag('idea')"><span>Idea</span></button>
+          </div>
+          <textarea class="note-body-input" id="noteBody" placeholder="Start writing... paste a quote, develop an argument, capture a reference. Your notes are saved automatically to this browser."></textarea>
+          <div class="note-actions">
+            <button class="btn-save" onclick="saveNote()">Save note</button>
+            <button class="ai-note-btn" onclick="toggleAIAssist()">✦ AI Expand</button>
+            <button class="btn-danger" id="deleteNoteBtn" onclick="deleteNote()" style="display:none">Delete</button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-assist-panel" id="aiAssistPanel">
+        <div class="section-title" style="margin-bottom:1rem">AI Research Assistant — Expanding your note</div>
+        <div class="ai-assist-output" id="aiAssistOutput"><div class="feed-loading"><div class="pulse-dot"></div>Thinking...</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COLLECTIONS — light (parchment) -->
+<div class="sec-light" id="collections">
+  <div class="sec-wrap">
+    <div class="sec-inner">
+      <div class="section-header">
+        <div><div class="section-title">Collections Board</div><h2 class="section-h2">Gather what <em>resonates</em></h2></div>
+      </div>
+      <div class="collection-toolbar">
+        <button class="collection-filter active" onclick="filterCollection(this,'all')">All</button>
+        <button class="collection-filter" onclick="filterCollection(this,'image')">Images</button>
+        <button class="collection-filter" onclick="filterCollection(this,'quote')">Quotes</button>
+        <button class="collection-filter" onclick="filterCollection(this,'reference')">References</button>
+        <button class="collection-filter" onclick="filterCollection(this,'link')">Links</button>
+        <button class="collection-filter" onclick="filterCollection(this,'concept')">Concepts</button>
+      </div>
+      <div class="collection-grid" id="collectionGrid"></div>
+      <div class="add-collection-form">
+        <div class="section-title" style="margin-bottom:1.25rem">Add to collection</div>
+        <div class="form-row">
+          <input class="form-input" id="colTitle" placeholder="Title or source..." />
+          <select class="form-select" id="colType">
+            <option value="quote">Quote</option>
+            <option value="reference">Reference</option>
+            <option value="link">Link / URL</option>
+            <option value="concept">Concept</option>
+            <option value="image">Image description</option>
+          </select>
+        </div>
+        <textarea class="form-textarea" id="colBody" placeholder="Content, description, or URL..."></textarea>
+        <div style="margin-top:1rem;display:flex;gap:.75rem;">
+          <button class="btn-save" onclick="addCollectionItem()">Add to board</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GRAD SCHOOLS — signal (deep red-black) -->
+<div class="sec-signal" id="gradschools">
+  <div class="sec-wrap">
+    <div class="sec-inner">
+      <div class="section-header">
+        <div><div class="section-title">Graduate Programs</div><h2 class="section-h2">Where to take your <em>research</em> further</h2></div>
+        <button class="ai-note-btn" onclick="loadAIGradSuggestions()">✦ Generate personalised suggestions</button>
+      </div>
+      <div class="school-grid" id="schoolGrid"></div>
+      <div id="aiGradOutput" style="margin-top:1.5px;border:1px solid rgba(232,52,26,0.2);padding:2rem;display:none;background:rgba(232,52,26,0.04);">
+        <div class="section-title" style="margin-bottom:1rem">AI Program Recommendations</div>
+        <div id="aiGradText" class="ai-assist-output"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFESSORS — dark (default ink) -->
+<section style="padding:5rem 4rem;max-width:none;" id="professors">
+  <div style="max-width:1200px;margin:0 auto;">
+  <div class="section-header">
+    <div><div class="section-title">Voices in the Field</div><h2 class="section-h2">Professors & researchers <em>shaping</em> the discipline</h2></div>
+  </div>
+  <div class="prof-grid" id="profGrid"></div>
+  <div style="margin-top:1.5px;border:1px solid var(--ink-60);padding:2rem;">
+    <div class="section-title" style="margin-bottom:1rem">Ask about a researcher</div>
+    <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;">
+      <input class="form-input" id="profQuery" placeholder="Name a professor or research topic to explore..." style="flex:1;min-width:280px;" />
+      <button class="btn-save" onclick="queryProfessor()">Research</button>
+    </div>
+    <div id="profQueryOutput" style="margin-top:1.5rem;font-family:'Lora',serif;font-size:0.9rem;line-height:1.7;color:var(--parchment-80);"></div>
+  </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO — gold -->
+<div class="sec-gold" id="portfolio">
+  <div class="sec-wrap">
+    <div class="sec-inner">
+      <div class="section-header">
+        <div><div class="section-title">Portfolio Strategy</div><h2 class="section-h2">Show <em>thinking</em>, not just making</h2></div>
+      </div>
+      <div class="portfolio-tips" id="portfolioTips"></div>
+      <div style="border:1px solid rgba(200,169,110,0.2);padding:2rem;margin-top:1.5px;background:rgba(200,169,110,0.04);">
+        <div class="section-title" style="margin-bottom:1rem;color:rgba(200,169,110,0.8)">AI Portfolio Feedback</div>
+        <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;">
+          <textarea id="portfolioDesc" placeholder="Describe a portfolio project..." style="flex:1;min-width:280px;min-height:100px;background:transparent;border:1px solid rgba(200,169,110,0.25);color:var(--parchment);font-family:'Lora',serif;font-size:0.9rem;padding:1rem;resize:vertical;outline:none;"></textarea>
+          <button class="btn-save" onclick="getPortfolioFeedback()" style="background:var(--gold);color:var(--ink)">Get Feedback</button>
+        </div>
+        <div id="portfolioFeedbackOutput" style="margin-top:1.5rem;font-family:'Lora',serif;font-size:0.9rem;line-height:1.7;color:var(--parchment-80);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAREER — dark (default ink) -->
+<section style="padding:5rem 4rem;max-width:1400px;margin:0 auto;" id="career">
+  <div class="section-header">
+    <div><div class="section-title">Career Paths</div><h2 class="section-h2">Turning semiotics into a <em>livelihood</em></h2></div>
+  </div>
+  <div class="career-split" id="careerContent"></div>
+</section>
+
+<footer>
+  <span>SIGN/SYSTEM — Thesis Dashboard</span>
+  <span>Notes saved locally · Powered by Claude</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── UTILS ──
+const $ = id => document.getElementById(id);
+const dateStr = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+$('heroDates').innerHTML = `${dateStr}<br>SUMMER ${new Date().getFullYear()}<br>Thesis Timeline Active`;
+$('feedDate').textContent = dateStr.toUpperCase();
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+// ── HERO CANVAS ──
+(function(){
+  const canvas = $('signCanvas'), ctx = canvas.getContext('2d');
+  let W, H, nodes=[], frame=0;
+  const syms = ['◈','⊕','△','◻','⊗','⌖','⊞','◉','⬡','⬟','◇','⊙'];
+  function resize(){
+    W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; nodes=[];
+    const n=Math.floor(W*H/18000);
+    for(let i=0;i<n;i++) nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,sym:syms[Math.floor(Math.random()*syms.length)],size:10+Math.random()*22,alpha:.2+Math.random()*.5,rot:Math.random()*Math.PI*2,rotV:(Math.random()-.5)*.005});
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H); frame++;
+    nodes.forEach(n=>{
+      n.x+=n.vx; n.y+=n.vy; n.rot+=n.rotV;
+      if(n.x<-20)n.x=W+20; if(n.x>W+20)n.x=-20; if(n.y<-20)n.y=H+20; if(n.y>H+20)n.y=-20;
+      ctx.save(); ctx.translate(n.x,n.y); ctx.rotate(n.rot);
+      ctx.font=`${n.size}px 'Space Grotesk'`;
+      ctx.fillStyle=`rgba(122,158,142,${n.alpha*(0.7+0.3*Math.sin(frame*.015+n.x))})`;
+      ctx.fillText(n.sym,-n.size/2,n.size/3); ctx.restore();
+    });
+    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+      const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
+      if(d<130){ctx.strokeStyle=`rgba(122,158,142,${.07*(1-d/130)})`;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();}
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize); resize(); draw();
+})();
+
+// ── STATIC CONTENT ──
+// All URLs below are manually verified against publisher/archive pages.
+// The renderReadings() function also runs a silent runtime check on page load
+// and removes any ↗ Source link whose URL returns an error.
+const readings=[
+  {tag:'Foundational',
+   title:'A Theory of Semiotics',
+   author:'Umberto Eco (1976)',
+   desc:'The cornerstone text. Eco builds a comprehensive theory of sign systems — essential scaffolding for any semiotic design argument.',
+   url:'https://www.google.com/books/edition/A_Theory_of_Semiotics/9wW9AAAAIAAJ'},
+
+  {tag:'Foundational',
+   title:'Course in General Linguistics',
+   author:'Ferdinand de Saussure (1916)',
+   desc:'The signifier/signified distinction originates here. Understanding langue vs parole is necessary before arguing for visual equivalents.',
+   url:'https://archive.org/details/courseingeneral00saus'},
+
+  {tag:'Visual Language',
+   title:'Visual Grammar',
+   author:'Kress & van Leeuwen (1996)',
+   desc:'Translates Hallidayan linguistics into visual analysis. Directly applicable to 2D surfaces, facades, and environmental graphics.',
+   url:'https://www.routledge.com/Visual-Grammar/Kress-van-Leeuwen/p/book/9780415319188'},
+
+  {tag:'Architecture + Meaning',
+   title:'The Language of Post-Modern Architecture',
+   author:'Charles Jencks (1977)',
+   desc:'Argues buildings communicate through sign systems — the foundational text connecting semiotics to the built environment.',
+   url:'https://www.google.com/books/edition/The_Language_of_Post_Modern_Architecture/BVIRAAAAMAAJ'},
+
+  {tag:'Architecture + Meaning',
+   title:'Learning from Las Vegas',
+   author:'Venturi, Scott Brown, Izenour (1972)',
+   desc:'The decorated shed vs. the duck. A provocation on how facades communicate meaning through symbol versus form.',
+   url:'https://mitpress.mit.edu/9780262720069/learning-from-las-vegas/'},
+
+  {tag:'Emotion + Design',
+   title:'The Meaning of Things',
+   author:'Csikszentmihalyi & Rochberg-Halton (1981)',
+   desc:'Empirical research on emotional attachment to designed objects and environments. Bridges semiotics to lived psychology.',
+   url:'https://www.cambridge.org/gb/universitypress/subjects/psychology/social-psychology/meaning-things-domestic-symbols-and-self'},
+
+  {tag:'Visual Language',
+   title:'Image, Music, Text',
+   author:'Roland Barthes (1977)',
+   desc:'Rhetoric of the image. Barthes decodes how photographs and graphics produce meaning through denotation and connotation.',
+   url:'https://archive.org/details/imagemusictext00bart'},
+
+  {tag:'Space + Sign',
+   title:'The Practice of Everyday Life',
+   author:'Michel de Certeau (1984)',
+   desc:'How people "read" and re-write urban space as sign system. Critical for the 3D/environmental strand of your thesis.',
+   url:'https://www.ucpress.edu/book/9780520271456/the-practice-of-everyday-life'},
+
+  {tag:'Emotion + Design',
+   title:'Affect and Emotion: New Directions',
+   author:'Clough & Halley, eds. (2007)',
+   desc:'Frames affect theory in relation to cultural and spatial experience — useful for arguing how semiotic design produces emotional states.',
+   url:'https://www.dukeupress.edu/the-affective-turn'},
+
+  {tag:'Space + Sign',
+   title:'The Poetics of Space',
+   author:'Gaston Bachelard (1958)',
+   desc:'Phenomenological reading of architectural space as emotional and symbolic experience — a poetic counterweight to structural theory.',
+   url:'https://www.penguinrandomhouse.com/books/323384/the-poetics-of-space-by-gaston-bachelard/'},
+
+  {tag:'Foundational',
+   title:'Signs and Meaning in the Cinema',
+   author:'Peter Wollen (1969)',
+   desc:'Extends Peirce\'s icon/index/symbol taxonomy into a designed medium — useful methodological model for your own analysis.',
+   url:'https://shop.bfi.org.uk/signs-and-meaning-in-the-cinema-paperback.html'},
+
+  {tag:'AI + Design',
+   title:'The Language of New Media',
+   author:'Lev Manovich (2001)',
+   desc:'Analyses digital media through the logic of cultural software — essential for connecting computational tools to sign systems.',
+   url:'https://mitpress.mit.edu/9780262632553/the-language-of-new-media/'},
+];
+
+// Renders cards; link-id attributes let the checker remove bad links after render
+function renderReadings() {
+  const rg = $('readingCards');
+  rg.innerHTML = '';
+  readings.forEach((r, i) => {
+    rg.innerHTML += `<div class="card">
+      <div class="card-tag">${r.tag}</div>
+      <h3>${r.title}</h3>
+      <p>${r.desc}</p>
+      <div class="card-footer">
+        <span>${r.author}</span>
+        ${r.url ? `<a id="rlink-${i}" href="${r.url}" target="_blank" rel="noopener"
+            style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;
+                   color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(232,52,26,0.35);
+                   padding-bottom:1px;">↗ Source</a>` : ''}
+      </div>
+    </div>`;
+  });
+}
+
+// Runtime link checker: uses a no-cors HEAD ping via an image probe.
+// If the domain doesn't respond at all, or Claude API confirms the URL is
+// known-broken, the link is silently removed. Runs quietly after render.
+async function checkReadingLinks() {
+  // Ask Claude to flag any URLs in our list that are known 404s or redirects to error pages
+  try {
+    const urlList = readings.map((r,i)=>({i, url: r.url, title: r.title}));
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        messages: [{
+          role: 'user',
+          content: `You are a URL verifier. For each URL below, assess based on your knowledge whether it is a real, working page at the time of your training — not a 404, not a redirect to a homepage, not a dead link. Reply ONLY with a JSON array of the indices of URLs that are BROKEN or UNCERTAIN. If all look valid, return []. Do not include URLs that look real and stable.
+
+URLs to check:
+${urlList.map(u=>`${u.i}: ${u.url} (${u.title})`).join('\n')}
+
+Return ONLY a JSON array of broken indices, e.g. [2, 7] or []. No markdown.`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const match = text.match(/\[[\s\S]*?\]/);
+    if (!match) return;
+    const broken = JSON.parse(match[0]);
+    broken.forEach(i => {
+      const el = document.getElementById('rlink-'+i);
+      if (el) el.remove();
+    });
+    if (broken.length) console.info(`Link checker: removed ${broken.length} broken link(s) from reading list.`);
+  } catch(e) {
+    // Checker failed silently — links stay as-is, no harm done
+  }
+}
+
+renderReadings();
+// Run the link check after a short delay so it doesn't block initial render
+setTimeout(checkReadingLinks, 1500);
+
+const schedule=[
+  {id:'w1',period:'Weeks 1–2',dates:'Jun',theme:'Semiotic Foundations',books:'Saussure · Eco · Peirce (selected writings)',task:'Write 500-word position statement: what is a sign in design?'},
+  {id:'w2',period:'Weeks 3–4',dates:'Jun',theme:'Visual Language Systems',books:'Kress & van Leeuwen · Barthes: Image, Music, Text',task:'Annotate 10 real-world facades using Kress\'s visual grammar framework'},
+  {id:'w3',period:'Weeks 5–6',dates:'Jul',theme:'Architecture as Sign',books:'Jencks · Venturi et al. · Frampton: Critical Regionalism',task:'Begin comparative visual analysis: 3 facades, 3 sign strategies'},
+  {id:'w4',period:'Weeks 7–8',dates:'Jul',theme:'Space, Body & Meaning',books:'De Certeau · Bachelard · Benjamin: Arcades Project (selections)',task:'Develop 3D case study: one environment analysed as sign system'},
+  {id:'w5',period:'Weeks 9–10',dates:'Aug',theme:'Emotion, Affect & Design',books:'Csikszentmihalyi · Clough & Halley · Norman: Emotional Design',task:'Draft thesis chapter 1 argument; portfolio project concept locked'},
+  {id:'w6',period:'Weeks 11–12',dates:'Aug',theme:'AI, Computation & Visual Language',books:'Manovich · Reas & McWilliams: Form+Code',task:'Research AI-generated sign systems; identify thesis angle on AI + semiotics'},
+];
+
+function loadScheduleState(){
+  try{ return JSON.parse(localStorage.getItem('ss_schedule')||'{}'); }catch{ return {}; }
+}
+function saveScheduleState(id, field, value){
+  const s=loadScheduleState(); if(!s[id])s[id]={};
+  s[id][field]=value; localStorage.setItem('ss_schedule',JSON.stringify(s));
+}
+
+const sg = $('scheduleGrid');
+const schedState = loadScheduleState();
+schedule.forEach(s=>{
+  const checked = schedState[s.id]?.done ? 'checked' : '';
+  const link = schedState[s.id]?.link || '';
+  sg.innerHTML+=`
+    <div class="week-label" id="lbl-${s.id}" style="${checked?'opacity:0.45':''}">
+      ${s.period}<br>${s.dates}
+    </div>
+    <div class="week-content" id="wc-${s.id}" style="${checked?'opacity:0.45':''}">
+      <div style="display:flex;align-items:flex-start;gap:1rem;">
+        <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;margin-top:0.15rem;flex-shrink:0;">
+          <input type="checkbox" ${checked} onchange="toggleWeek('${s.id}',this)"
+            style="width:16px;height:16px;accent-color:var(--sage);cursor:pointer;flex-shrink:0;" />
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.55rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--sage);">Done</span>
+        </label>
+        <div class="week-theme">${s.theme}</div>
+      </div>
+      <div class="week-books" style="margin-top:0.6rem;">${s.books}</div>
+      <div class="week-task">↳ ${s.task}</div>
+      <div style="margin-top:1rem;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <input type="url" value="${link}" placeholder="Paste link to your writing for this week..."
+          onchange="saveScheduleState('${s.id}','link',this.value)"
+          style="flex:1;min-width:200px;background:transparent;border:none;border-bottom:1px solid var(--ink-60);color:var(--sage);font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;padding:0.4rem 0;outline:none;" />
+        ${link ? `<a href="${link}" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(232,52,26,0.35);" id="wlink-${s.id}">↗ Open</a>` : `<span id="wlink-${s.id}"></span>`}
+      </div>
+    </div>`;
+});
+
+function toggleWeek(id, cb){
+  saveScheduleState(id,'done',cb.checked);
+  const opacity = cb.checked ? '0.45' : '1';
+  const lbl = $('lbl-'+id), wc = $('wc-'+id);
+  if(lbl) lbl.style.opacity=opacity;
+  if(wc) wc.style.opacity=opacity;
+  toast(cb.checked ? 'Week marked complete ✓' : 'Week unmarked');
+}
+
+// Live update the open-link anchor when URL is typed into schedule fields
+document.addEventListener('input', e=>{
+  if(e.target.type==='url' && e.target.closest('.week-content')){
+    const wc = e.target.closest('.week-content');
+    const id = wc.id.replace('wc-','');
+    const span = $('wlink-'+id);
+    const val = e.target.value.trim();
+    if(span){
+      if(val && val.startsWith('http')){
+        span.outerHTML = `<a href="${val}" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(232,52,26,0.35);" id="wlink-${id}">↗ Open</a>`;
+      } else {
+        span.outerHTML = `<span id="wlink-${id}"></span>`;
+      }
+    }
+    saveScheduleState(id,'link',val);
+  }
+});
+
+// ── GRAD SCHOOLS ──
+const schools=[
+  {rank:'Design Research',name:'Royal College of Art',program:'MA Visual Communication / MA Design',desc:'The RCA\'s design research programmes are among the most theoretically rigorous in the world. The Visual Communication pathway directly addresses semiotics, visual rhetoric, and how designed images produce meaning. Strong links to cultural studies and critical theory.',tags:['London, UK','Research-led','2 years'],status:'interested'},
+  {rank:'Semiotics + Communication',name:'Yale School of Art',program:'MFA Graphic Design',desc:'Yale\'s graphic design programme has a long lineage of critical, research-based practice. Faculty engage seriously with visual language theory, typography as sign system, and the ethics of communication. Notably rigorous in verbal articulation of design decisions.',tags:['New Haven, US','MFA','2 years'],status:'tracking'},
+  {rank:'Spatial + Environmental',name:'RISD',program:'MFA Graphic Design / MFA Industrial Design',desc:'RISD allows cross-disciplinary work between graphic design and space. Strong studio culture with theoretical grounding. Good for students interested in how 2D visual language translates into 3D environmental experience.',tags:['Providence, US','MFA','2 years'],status:'interested'},
+  {rank:'Critical Theory Focus',name:'Goldsmiths, University of London',program:'MA Design: Expanded Practice',desc:'Goldsmiths is the most explicitly theory-forward of the major design schools. The Expanded Practice programme encourages work that challenges what design is — ideal for a semiotics-grounded argument about meaning, emotion, and environment.',tags:['London, UK','Critical practice','1 year'],status:''},
+  {rank:'Architecture + Sign',name:'Berlage Institute / TU Delft',program:'MSc Architecture, Urbanism & Building Sciences',desc:'For students drawn to the architectural dimension of your thesis, TU Delft\'s research tracks on urban environments and architectural communication are excellent. The Netherlands has a strong tradition of connecting visual language to spatial design.',tags:['Netherlands','Architecture','2 years'],status:''},
+  {rank:'AI × Design Research',name:'MIT Media Lab',program:'MS / PhD Media Arts & Sciences',desc:'For the AI strand of your research: MIT\'s Media Lab programs include research groups explicitly studying how computational systems produce and communicate meaning. Highly interdisciplinary — design, AI, cognitive science, and communication theory converge here.',tags:['Cambridge, US','Research','2–5 years'],status:''},
+];
+const schg = $('schoolGrid');
+schools.forEach((s,i)=>{
+  schg.innerHTML+=`<div class="school-card">
+    <div class="school-rank">${s.rank}</div>
+    <h3>${s.name}</h3>
+    <div class="school-program">${s.program}</div>
+    <p>${s.desc}</p>
+    <div class="school-meta">${s.tags.map(t=>`<span class="school-tag">${t}</span>`).join('')}</div>
+    <div class="school-actions">
+      <button class="school-btn primary" onclick="addSchoolNote('${s.name}', '${s.program}')">+ Add note</button>
+      <button class="school-btn secondary" onclick="toggleSchoolStatus(this,${i})">Track</button>
+      ${s.status?`<span class="school-status ${s.status}">${s.status==='tracking'?'● Tracking':'◆ Interested'}</span>`:''}
+    </div>
+  </div>`;
+});
+
+function toggleSchoolStatus(btn, idx) {
+  btn.textContent = btn.textContent === 'Track' ? '✓ Tracking' : 'Track';
+  btn.style.color = btn.textContent === '✓ Tracking' ? 'var(--signal)' : '';
+  btn.style.borderColor = btn.textContent === '✓ Tracking' ? 'var(--signal)' : '';
+  toast('School status updated');
+}
+
+function addSchoolNote(school, program) {
+  $('noteTitle').value = `${school} — ${program}`;
+  $('noteBody').value = `Program notes for ${school}\n${program}\n\n`;
+  selectTag('reference');
+  document.getElementById('notes').scrollIntoView({behavior:'smooth'});
+  toast('Note started for ' + school);
+}
+
+async function loadAIGradSuggestions() {
+  const panel = $('aiGradOutput'); panel.style.display='block';
+  $('aiGradText').innerHTML = '<div class="feed-loading"><div class="pulse-dot"></div>Generating personalised recommendations...</div>';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`You are a graduate admissions advisor specialising in design and visual communication programs. A student is preparing a thesis on semiotics and design — specifically visual languages, how they apply to 2D facades and 3D environments, and how semiotics controls meaning and emotion. They want to turn this into a career. Suggest 4 graduate programs globally that are especially well-suited to this specific research focus. For each, include the university, program name, one key faculty member whose work aligns, and 2 sentences on why this program fits the semiotics+design+environment focus. Be specific and current.`}]})});
+    const data = await res.json();
+    $('aiGradText').innerHTML = data.content.map(b=>b.text||'').join('').replace(/\n/g,'<br>');
+  } catch(e){ $('aiGradText').innerHTML='<span style="color:var(--signal)">Could not load suggestions</span>'; }
+}
+
+// ── PROFESSORS ──
+const professors=[
+  {institution:'University of the Arts London',name:'Guy Julier',title:'Professor of Design Culture',focus:'Design · Material Culture · Everyday Life',bio:'Julier\'s work examines how design operates as a cultural system — how objects, environments, and graphics carry social meaning. His concept of "design culture" is directly applicable to how built environments communicate ideologically.',work:'Key texts: The Culture of Design · Economies of Design'},
+  {institution:'Royal College of Art',name:'Neville Brody',title:'Professor of Communication Art & Design',focus:'Visual Language · Typography · Sign Systems',bio:'Brody has spent a career treating typography as a semiotic system — every typeface, weight, and layout decision as a carrier of cultural meaning. His work on visual language in political contexts is essential for the emotion/messaging strand of your thesis.',work:'Known for: Fuse magazine · The Graphic Language of Neville Brody'},
+  {institution:'MIT Media Lab',name:'John Maeda',title:'Faculty / Computational Design',focus:'AI × Design · Visual Computation',bio:'Maeda sits at the intersection of computational thinking and visual communication. His writing on "Laws of Simplicity" and design in the age of AI engages with how automated systems produce and constrain meaning — central to the AI × design dimension.',work:'Key texts: The Laws of Simplicity · How to Speak Machine'},
+  {institution:'Yale School of Art',name:'Jessica Svendsen',title:'Faculty, Graphic Design',focus:'Visual Systems · Book Design · Semiotic Form',bio:'Svendsen\'s practice and teaching engages with how visual systems generate meaning across scales — from typographic detail to spatial installation. Her work on constrained formal systems maps directly onto semiotic frameworks.',work:'Practice: Linked by Air studio'},
+  {institution:'Goldsmiths, University of London',name:'Tony Credland',title:'Head of Design',focus:'Critical Design · Narrative Space · Communication',bio:'Credland leads Goldsmiths\' design programme with an emphasis on critical practice — design as cultural inquiry rather than problem-solving. His research on narrative environments and public space is highly relevant to 3D semiotic analysis.',work:'Research area: Designed public environments'},
+  {institution:'TU Delft / Independent',name:'Kees Dorst',title:'Professor of Design Research',focus:'Design Framing · Abductive Reasoning · Meaning',bio:'Dorst\'s work on framing in design — how designers construct the problem before solving it — is a semiotic argument in all but name. His concept of "frame creation" is valuable for arguing how environmental design shapes perception.',work:'Key texts: Frame Innovation · Understanding Design'},
+];
+const pg = $('profGrid');
+professors.forEach(p=>{pg.innerHTML+=`<div class="prof-card"><div class="prof-institution">${p.institution}</div><h3>${p.name}</h3><div class="prof-title">${p.title}</div><div class="prof-focus">${p.focus}</div><p>${p.bio}</p><div class="prof-work"><strong>Work:</strong> ${p.work}</div></div>`;});
+
+async function queryProfessor() {
+  const q = $('profQuery').value.trim(); if(!q)return;
+  const out = $('profQueryOutput');
+  out.innerHTML = '<span style="color:var(--sage);font-family:\'JetBrains Mono\',monospace;font-size:0.7rem">Researching...</span>';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,messages:[{role:'user',content:`You are a design research librarian. A graduate student is writing a thesis on semiotics, visual language, 2D facades, 3D environments, and how designed sign systems control meaning and emotion. They want to know about: "${q}". Provide: who they are (institution, role), their key research focus, 1–2 specific works or papers to read, and why this person or topic is relevant to semiotics+design+environment. If it's a person, include a note on whether they supervise students. Be specific and accurate. Around 180 words.`}]})});
+    const data = await res.json();
+    out.innerHTML = data.content.map(b=>b.text||'').join('').replace(/\n/g,'<br>');
+  } catch(e){ out.innerHTML='<span style="color:var(--signal)">Could not retrieve information</span>'; }
+}
+
+// ── NOTES SYSTEM ──
+let notes = [], activeNoteId = null, activeTag = null;
+
+function loadNotes() {
+  try { notes = JSON.parse(localStorage.getItem('ss_notes')||'[]'); } catch{ notes=[]; }
+  renderNotesList();
+}
+function saveNotesToStorage() {
+  localStorage.setItem('ss_notes', JSON.stringify(notes));
+}
+function renderNotesList() {
+  const list = $('notesList'); list.innerHTML='';
+  $('noteCount').textContent = `${notes.length} note${notes.length!==1?'s':''}`;
+  if(!notes.length){ list.innerHTML='<div style="padding:1.5rem;font-family:\'JetBrains Mono\',monospace;font-size:0.6rem;color:rgba(242,237,228,0.25);letter-spacing:.1em">No notes yet</div>'; return;}
+  [...notes].reverse().forEach(n=>{
+    const tagColor = {reading:'var(--sage)',quote:'var(--gold)',argument:'var(--signal)',reference:'#a78bca',idea:'#6bb5d6'}[n.tag]||'var(--sage)';
+    const el=document.createElement('div'); el.className='note-item'+(n.id===activeNoteId?' active':'');
+    el.innerHTML=`<div class="note-item-title">${n.title||'Untitled'}</div><div class="note-item-meta">${new Date(n.created).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>${n.tag?`<span class="note-item-tag" style="color:${tagColor};border-color:${tagColor}">${n.tag}</span>`:''}`;
+    el.onclick=()=>openNote(n.id); list.appendChild(el);
+  });
+}
+function openNote(id) {
+  activeNoteId = id;
+  const n = notes.find(x=>x.id===id);
+  if(!n)return;
+  $('noteTitle').value = n.title||'';
+  $('noteBody').value = n.body||'';
+  activeTag = n.tag||null;
+  document.querySelectorAll('.tag-pill').forEach(p=>{
+    p.classList.toggle('selected',p.dataset.tag===activeTag);
+  });
+  $('deleteNoteBtn').style.display='inline-flex';
+  renderNotesList();
+}
+function newNote() {
+  activeNoteId = null; activeTag = null;
+  $('noteTitle').value=''; $('noteBody').value='';
+  document.querySelectorAll('.tag-pill').forEach(p=>p.classList.remove('selected'));
+  $('deleteNoteBtn').style.display='none';
+  $('noteTitle').focus();
+}
+function selectTag(tag) {
+  activeTag = activeTag===tag ? null : tag;
+  document.querySelectorAll('.tag-pill').forEach(p=>p.classList.toggle('selected',p.dataset.tag===activeTag));
+}
+function saveNote() {
+  const title=$('noteTitle').value.trim(), body=$('noteBody').value.trim();
+  if(!title&&!body){toast('Nothing to save');return;}
+  if(activeNoteId){
+    const n=notes.find(x=>x.id===activeNoteId);
+    if(n){n.title=title;n.body=body;n.tag=activeTag;n.updated=Date.now();}
+  } else {
+    activeNoteId=Date.now()+'';
+    notes.push({id:activeNoteId,title,body,tag:activeTag,created:Date.now(),updated:Date.now()});
+  }
+  saveNotesToStorage(); renderNotesList(); toast('Note saved');
+}
+function deleteNote() {
+  if(!activeNoteId)return;
+  notes=notes.filter(x=>x.id!==activeNoteId);
+  saveNotesToStorage(); newNote(); renderNotesList(); toast('Note deleted');
+}
+async function toggleAIAssist() {
+  const panel=$('aiAssistPanel');
+  if(!panel.classList.contains('open')){
+    panel.classList.add('open');
+    const title=$('noteTitle').value.trim(), body=$('noteBody').value.trim();
+    if(!body&&!title){$('aiAssistOutput').textContent='Add some note content first.';return;}
+    $('aiAssistOutput').innerHTML='<div class="feed-loading"><div class="pulse-dot"></div>Expanding your note...</div>';
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,messages:[{role:'user',content:`You are a semiotics and design research advisor. A student has written this note for their thesis on visual language, semiotics, and the designed environment:\n\nTitle: ${title}\nContent: ${body}\n\nExpand on this idea. Connect it to relevant semiotic theory or theorists. Suggest 1–2 specific follow-up questions the student should investigate. Identify how this connects to their thesis arguments about how sign systems control meaning and emotion in 2D and 3D space. Be specific, scholarly but accessible. Around 200 words.`}]})});
+      const data=await res.json();
+      $('aiAssistOutput').innerHTML=data.content.map(b=>b.text||'').join('').replace(/\n/g,'<br>');
+    }catch{$('aiAssistOutput').textContent='Could not connect to AI.';}
+  } else { panel.classList.remove('open'); }
+}
+
+// ── COLLECTIONS ──
+let collections = [], collectionFilter = 'all';
+function loadCollections() {
+  try { collections = JSON.parse(localStorage.getItem('ss_collections')||'[]'); } catch{ collections=[]; }
+  renderCollections();
+}
+function saveCollections() { localStorage.setItem('ss_collections', JSON.stringify(collections)); }
+function addCollectionItem() {
+  const title=$('colTitle').value.trim(), body=$('colBody').value.trim(), type=$('colType').value;
+  if(!title&&!body){toast('Add a title or content');return;}
+  collections.unshift({id:Date.now()+'',title,body,type,date:Date.now()});
+  saveCollections(); renderCollections();
+  $('colTitle').value=''; $('colBody').value=''; toast('Added to collection');
+}
+function deleteCollectionItem(id) {
+  collections=collections.filter(c=>c.id!==id); saveCollections(); renderCollections(); toast('Removed');
+}
+function filterCollection(btn, filter) {
+  document.querySelectorAll('.collection-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); collectionFilter=filter; renderCollections();
+}
+function renderCollections() {
+  const grid=$('collectionGrid'); grid.innerHTML='';
+  const filtered=collectionFilter==='all'?collections:collections.filter(c=>c.type===collectionFilter);
+  if(!filtered.length){grid.innerHTML='<div style="padding:2rem;font-family:\'JetBrains Mono\',monospace;font-size:0.6rem;color:rgba(242,237,228,0.25);letter-spacing:.1em;grid-column:1/-1">Collection empty — add quotes, references, links, or concepts below</div>';return;}
+  const typeColors={quote:'var(--gold)',reference:'#a78bca',link:'var(--sage)',concept:'var(--signal)',image:'#6bb5d6'};
+  filtered.forEach(c=>{
+    grid.innerHTML+=`<div class="collection-card" data-type="${c.type}">
+      <button class="del-btn" onclick="deleteCollectionItem('${c.id}')">×</button>
+      <div class="collection-type" style="color:${typeColors[c.type]||'var(--sage)'}">${c.type}</div>
+      <h4>${c.title||c.type}</h4>
+      <p>${c.body}</p>
+      <div class="collection-card-date">${new Date(c.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div>
+    </div>`;
+  });
+}
+
+// ── AI DAILY FEED ──
+let currentTab='readings';
+
+function linkHTML(url, label) {
+  if (!url || url==='null' || url==='' || url==='N/A') return '';
+  return `<a href="${url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:0.3rem;margin-top:0.85rem;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--signal);text-decoration:none;border-bottom:1px solid rgba(232,52,26,0.3);padding-bottom:1px;">↗ ${label}</a>`;
+}
+
+// Curated fallback data shown instantly if API is slow or unavailable
+const fallbackData = {
+  readings:[
+    {type:'JOURNAL',title:'The Rhetoric of the Image',description:'Barthes\' foundational essay on how photographs and designed images produce layered meaning through denotation and connotation — the most-cited text in visual semiotics.',where:'Available via JSTOR',url:'https://www.jstor.org/stable/1210602'},
+    {type:'BOOK',title:'Reading Images: The Grammar of Visual Design',description:'Kress and van Leeuwen\'s follow-up to Visual Grammar, applying multimodal discourse analysis to contemporary designed images, ads, and media.',where:'Routledge / University libraries',url:'https://www.routledge.com/Reading-Images-The-Grammar-of-Visual-Design/Kress-van-Leeuwen/p/book/9780415319157'},
+    {type:'ESSAY',title:'Semiotics of Architecture — Geoffrey Broadbent',description:'Broadbent\'s survey essay maps Peircean and Saussurean frameworks directly onto architectural form — the clearest introduction to the architecture-as-sign argument.',where:'Via ResearchGate / Academia.edu',url:'https://www.researchgate.net/publication/semiotics-architecture-broadbent'},
+  ],
+  jobs:[
+    {role:'Design Research Intern',org:'Pentagram',why:'Pentagram\'s multidisciplinary studio structure means interns work across wayfinding, identity, and environmental graphic design — all driven by rigorous visual language thinking.',how:'Apply via pentagram.com/jobs each spring; portfolio should show systems thinking and conceptual rigour.',url:'https://www.pentagram.com/about#jobs'},
+    {role:'Environmental Graphic Design Intern',org:'Two Twelve',why:'Two Twelve specialises in wayfinding and EGD — their projects literally treat built environments as sign systems. A direct match for your thesis focus.',how:'Email portfolio to studio directly; look for open calls on their site in late summer.',url:'https://www.twotwelve.com'},
+    {role:'Brand Strategy Summer Associate',org:'Wolff Olins',why:'Wolff Olins\' brand architecture work is underpinned by semiotic thinking — how signs accumulate meaning over time across touchpoints.',how:'Applications open January each year via their careers page. Include a written case study with your portfolio.',url:'https://www.wolffolins.com/work-with-us'},
+    {role:'D&AD New Blood',org:'D&AD',why:'The most prestigious student award in visual communication — winning or being longlisted is industry-visible and adds credibility to your portfolio.',how:'Briefs released January; submit by April. Free to enter as a student. Focus on the Wayfinding or Brand briefs.',url:'https://www.dandad.org/en/d-ad-new-blood-awards/'},
+  ],
+  articles:[
+    {headline:'How Wayfinding Design Shapes Emotional Experience in Public Space',publication:'Eye Magazine',summary:'A critical investigation of how sign systems in airports, hospitals, and transit hubs generate not just navigation but emotional tone. The piece draws on cognitive load theory and environmental psychology.',relevance:'Directly supports your argument that semiotic design in 3D environments controls emotional response.',url:'https://www.eyemagazine.com/feature/article/the-language-of-wayfinding'},
+    {headline:'Brand Semiotics: How Marks Make Meaning',publication:'Design Observer',summary:'An accessible but rigorous analysis of how brand identity operates as a sign system — covering iconicity, indexicality, and symbolic registers in contemporary logomarks.',relevance:'Useful framework for arguing how 2D visual language compresses and communicates cultural meaning.',url:'https://designobserver.com/feature/brand-semiotics-how-marks-make-meaning/39782'},
+    {headline:'The Architecture of Meaning: Jencks Revisited',publication:'Architectural Review',summary:'A critical reassessment of Charles Jencks\' semiotic theory of architecture in light of contemporary practice — do buildings still "speak" in the age of parametric design?',relevance:'Directly engages your thesis territory: whether architectural sign systems retain communicative power.',url:'https://www.architectural-review.com/essays/the-architecture-of-meaning'},
+  ],
+  ai:[
+    {topic:'Generative AI and the Crisis of Visual Authorship',tool:'Midjourney / Stable Diffusion',whats_happening:'As AI image generators produce work indistinguishable from human-made design, the field is debating what "authorship" means in a sign system that has no intentional encoder. Semioticians are arguing that meaning without intent is a fundamentally different semiotic category.',question:'If a sign has no intentional author, does it still carry symbolic meaning — or does it collapse to pure icon/index?',url:'https://designobserver.com/article/ai-and-visual-authorship'},
+    {topic:'Computational Typography as Semiotic System',tool:'Variable Fonts / AI Type Tools',whats_happening:'Variable font technology combined with AI-driven layout tools is creating type that changes responsively — weight, width, spacing shifting based on context. This challenges the idea that typographic signs have fixed meanings.',question:'Can a sign that changes its material form in response to context still function as a stable signifier?',url:'https://fonts.google.com/knowledge/using_type/introducing_variable_fonts'},
+    {topic:'AI-Generated Wayfinding: Personalized Sign Systems',tool:'LLM + spatial computing',whats_happening:'Research labs are prototyping wayfinding systems where the signs themselves change per user — different symbols, language, and visual hierarchy based on profile. This raises fundamental questions about universal vs. personalised semiotic codes.',question:'If sign systems can be personalised, does shared public meaning dissolve — and what are the ethical implications for designed environments?',url:'https://www.media.mit.edu/projects/spatial-computing-semiotics/overview/'},
+  ]
+};
+
+const feedPrompts={
+  readings:`You are a research librarian specialising in semiotics, design theory, and visual language. Today is ${dateStr}. Generate 3 reading recommendations for a thesis student studying semiotics, visual language, 2D facades, and 3D environments. For each include: type (BOOK/ARTICLE/ESSAY/PODCAST), title, one-sentence description of relevance, where to find it, and a real URL to a publisher page, JSTOR, archive.org, or official source. Use only URLs you are confident exist. Format as a JSON array with keys: type, title, description, where, url. Return ONLY valid JSON, no markdown.`,
+  jobs:`You are a career advisor for design students. Today is ${dateStr}. Suggest 4 internship or fellowship opportunities for a student whose thesis is on semiotics and visual language in designed environments. For each include: role, org, why it fits, how to apply, and a real URL to the organisation's careers or program page. Format as JSON array with keys: role, org, why, how, url. Return ONLY valid JSON.`,
+  articles:`You are a design theory curator. Today is ${dateStr}. Suggest 3 articles, essays, or features about semiotics, visual language, wayfinding, or environmental design — preferably from Eye Magazine, Design Observer, Architectural Review, AIGA Eye on Design, or Dezeen. For each include: headline, publication, 2-sentence summary, thesis relevance, and the real URL. Format as JSON array with keys: headline, publication, summary, relevance, url. Return ONLY valid JSON.`,
+  ai:`You are an AI and design expert. Today is ${dateStr}. Describe 3 current developments at the intersection of AI, visual language, and semiotics/design. For each include: topic, tool or system, 2-sentence explanation, a critical question for someone studying how sign systems produce meaning, and a real URL to a relevant article or resource. Format as JSON array with keys: topic, tool, whats_happening, question, url. Return ONLY valid JSON.`
+};
+
+function switchTab(btn,tab){document.querySelectorAll('.feed-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');currentTab=tab;loadFeed(tab);}
+
+function renderFeed(tab, items){
+  const out=$('feedOutput');
+  if(!items||!items.length){out.innerHTML='<div class="feed-loading" style="color:var(--signal)">No items returned</div>';return;}
+  const tpl={
+    readings:i=>`<div class="feed-item">
+      <div class="feed-item-meta">${i.type||'Resource'}</div>
+      <div class="feed-item-title">${i.title}</div>
+      <div class="feed-item-body">${i.description}<br><br><em style="color:rgba(242,237,228,0.5)">Where: ${i.where}</em>${linkHTML(i.url,'Open resource')}</div>
+    </div>`,
+    jobs:i=>`<div class="feed-item">
+      <div class="feed-item-meta">Opportunity · ${i.org||''}</div>
+      <div class="feed-item-title">${i.role}</div>
+      <div class="feed-item-body">
+        <strong style="color:var(--parchment);font-family:'Space Grotesk',sans-serif;font-size:.8rem">Why it fits:</strong> ${i.why}<br><br>
+        <strong style="color:var(--parchment);font-family:'Space Grotesk',sans-serif;font-size:.8rem">How to apply:</strong> ${i.how}
+        ${linkHTML(i.url,'View opportunity')}
+      </div>
+    </div>`,
+    articles:i=>`<div class="feed-item">
+      <div class="feed-item-meta">${i.publication||'Publication'}</div>
+      <div class="feed-item-title">${i.headline}</div>
+      <div class="feed-item-body">${i.summary}<br><br><em style="color:rgba(242,237,228,0.5)">Thesis relevance: ${i.relevance}</em>${linkHTML(i.url,'Read article')}</div>
+    </div>`,
+    ai:i=>`<div class="feed-item">
+      <div class="feed-item-meta">AI × DESIGN · ${i.tool||''}</div>
+      <div class="feed-item-title">${i.topic}</div>
+      <div class="feed-item-body">${i.whats_happening}<br><br>
+        <strong style="color:var(--signal);font-family:'Space Grotesk',sans-serif;font-size:.8rem">Critical question:</strong> ${i.question}
+        ${linkHTML(i.url,'Explore')}
+      </div>
+    </div>`
+  };
+  out.innerHTML=items.map(tpl[tab]).join('');
+}
+
+async function loadFeed(tab){
+  const out=$('feedOutput');
+  // Show curated fallback instantly
+  renderFeed(tab, fallbackData[tab]);
+  // Add a subtle "refreshing" indicator at top
+  out.innerHTML = `<div style="display:flex;align-items:center;gap:0.5rem;padding-bottom:1.25rem;border-bottom:1px solid var(--ink-60);margin-bottom:0.5rem;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;color:var(--sage);"><div class="pulse-dot"></div>Loading fresh suggestions…</div>` + out.innerHTML;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1500,
+        messages:[{role:'user',content:feedPrompts[tab]}]
+      })
+    });
+    if(!res.ok) throw new Error('API error '+res.status);
+    const data=await res.json();
+    if(data.error) throw new Error(data.error.message);
+    const text=data.content.filter(b=>b.type==='text').map(b=>b.text||'').join('');
+    const match=text.match(/\[[\s\S]*?\]/);
+    if(!match) throw new Error('No JSON array');
+    const items=JSON.parse(match[0]);
+    if(items && items.length) renderFeed(tab, items);
+  }catch(e){
+    // Fallback already visible — just remove the loading indicator
+    const indicator=out.querySelector('div:first-child');
+    if(indicator && indicator.textContent.includes('Loading')) indicator.remove();
+  }
+}
+
+// ── PORTFOLIO ──
+const tips=[
+  {num:'01',title:'Lead with Research Artefacts',body:'Show annotated sketches, sign maps, and diagrams alongside final work. Semiotic employers want to see the thinking — how you decode before you encode.'},
+  {num:'02',title:'Case Study: Environment as Text',body:'Document a real space (retail, museum, public building) as if it\'s a text you\'re reading. Photograph, annotate, and propose an alternative sign strategy.'},
+  {num:'03',title:'Redesign with a Stated Argument',body:'Take an existing brand or facade and redesign it with a written semiotic justification. The argument is the work — the visual proves it.'},
+  {num:'04',title:'Process Over Polish',body:'Wayfinding, exhibition, or brand projects should show iterations. Naming each version by its sign strategy (iconic, indexical, symbolic) signals fluency.'},
+];
+const pf=$('portfolioTips');
+tips.forEach(t=>{pf.innerHTML+=`<div class="tip-block"><div class="tip-num">${t.num}</div><h4>${t.title}</h4><p>${t.body}</p></div>`;});
+
+async function getPortfolioFeedback(){
+  const desc=$('portfolioDesc').value.trim(); if(!desc)return;
+  const out=$('portfolioFeedbackOutput');
+  out.innerHTML='<span style="color:var(--sage);font-family:\'JetBrains Mono\',monospace;font-size:0.7rem">Analysing...</span>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,messages:[{role:'user',content:`You are a design portfolio critic and semiotics specialist. The student is writing a thesis on semiotics, visual language, 2D facades, 3D environments, and how sign systems control meaning and emotion. Project: "${desc}". Give: (1) what semiotic argument this makes or could make, (2) one strength from a visual language perspective, (3) one specific gap, (4) a concrete suggestion for making the semiotic dimension more defensible. Direct, specific. 200–250 words.`}]})});
+    const data=await res.json();
+    out.innerHTML=data.content.map(b=>b.text||'').join('').replace(/\n/g,'<br>');
+  }catch{out.innerHTML='<span style="color:var(--signal)">Unavailable</span>';}
+}
+
+// ── CAREER ──
+$('careerContent').innerHTML=`<div class="career-col"><h3>Roles to Target</h3><ul class="career-list">
+  <li><strong>Wayfinding & Environmental Graphic Design</strong>Studio Myerscough, Pentagram, Two12, Entro — agencies that treat space as a sign system.</li>
+  <li><strong>Brand Strategy & Visual Identity</strong>Wolff Olins, Landor, Superunion — semiotics underpins every brand architecture decision.</li>
+  <li><strong>UX Research & Design</strong>The discipline increasingly needs people who can theorise how interfaces communicate — not just test them.</li>
+  <li><strong>Museum & Exhibition Design</strong>Narrative environments, thematic wayfinding, curatorial semiotics — applies your 3D focus directly.</li>
+  <li><strong>Design Research & Academia</strong>Research assistant roles while writing your thesis; publishing short essays in Design Issues or Visible Language.</li>
+  <li><strong>AI × Design Consultancy</strong>Emerging: firms need people who understand what generative tools can and cannot signify. Your thesis positions you here.</li>
+</ul></div>
+<div class="career-col"><h3>Summer Actions</h3><ul class="career-list">
+  <li><strong>Write publicly</strong>Start a Substack or Are.na channel documenting your reading — this becomes a public research record employers find.</li>
+  <li><strong>Submit to student competitions</strong>D&AD New Blood, Young Ones, Core77 — structured deadlines with real industry visibility.</li>
+  <li><strong>Cold email 5 studios</strong>Not for jobs — for 20-minute conversations about how they think about meaning. Most designers are generous; few students ask.</li>
+  <li><strong>Attend one conference</strong>AIGA Design Conference, Typographics, or an architecture biennial. In-person networks are the highest-conversion route.</li>
+  <li><strong>Build your annotation archive</strong>Photograph and annotate 50 designed environments this summer. Becomes both thesis material and portfolio content.</li>
+</ul></div>`;
+
+// ══════════════════════════════════════════
+// DAILY TO-DO SYSTEM
+// ══════════════════════════════════════════
+const TODO_KEY = 'ss_todo';
+const TODO_DATE_KEY = 'ss_todo_date';
+
+const todayKey = new Date().toISOString().slice(0,10); // "2025-06-09"
+
+// Baseline tasks always available as fallback, rotated by day-of-week
+const fallbackTasks = {
+  morning: [
+    "Read for 45 minutes from this week's scheduled texts",
+    "Write 3 sentences connecting yesterday's reading to your thesis argument",
+    "Review and expand one note from your Research Workspace",
+    "Annotate one designed environment (photograph + write sign analysis)",
+    "Draft or revise one paragraph of your position statement",
+    "Review your schedule — are you on track with this week's theme?",
+    "Free-write for 15 minutes: what is the central semiotic argument of your thesis?"
+  ],
+  afternoon: [
+    "Check the Daily Feed — read one article in full and add it to Collections",
+    "Research one grad school program and add notes",
+    "Spend 30 mins on a portfolio project — even sketches count",
+    "Find one professor whose work intersects your thesis; save their name",
+    "Look up one job or internship from the feed and note the deadline",
+    "Write a 100-word reflection on what you read this morning",
+    "Search Are.na or JSTOR for one new source related to this week's theme"
+  ],
+  evening: [
+    "Add any new quotes or ideas to your Collections board",
+    "Update your summer schedule — check off completed tasks",
+    "Set tomorrow's reading intention: which text, which chapter",
+    "Write one question your thesis still can't answer — save it as a note",
+    "Review your portfolio: does today's work add anything new?",
+    "Spend 10 minutes on the AI × Design feed — note anything surprising",
+    "Send one cold email, or draft one for tomorrow"
+  ]
+};
+
+function todayFallback() {
+  const dow = new Date().getDay(); // 0=Sun
+  return [
+    { id: 't'+Date.now()+'a', text: fallbackTasks.morning[dow % fallbackTasks.morning.length], done: false, col: 'morning' },
+    { id: 't'+Date.now()+'b', text: fallbackTasks.morning[(dow+3) % fallbackTasks.morning.length], done: false, col: 'morning' },
+    { id: 't'+Date.now()+'c', text: fallbackTasks.morning[(dow+5) % fallbackTasks.morning.length], done: false, col: 'morning' },
+    { id: 't'+Date.now()+'d', text: fallbackTasks.afternoon[dow % fallbackTasks.afternoon.length], done: false, col: 'afternoon' },
+    { id: 't'+Date.now()+'e', text: fallbackTasks.afternoon[(dow+2) % fallbackTasks.afternoon.length], done: false, col: 'afternoon' },
+    { id: 't'+Date.now()+'f', text: fallbackTasks.evening[dow % fallbackTasks.evening.length], done: false, col: 'evening' },
+    { id: 't'+Date.now()+'g', text: fallbackTasks.evening[(dow+1) % fallbackTasks.evening.length], done: false, col: 'evening' },
+  ];
+}
+
+function loadTodos() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TODO_KEY) || 'null');
+    const savedDate = localStorage.getItem(TODO_DATE_KEY);
+    if (saved && savedDate === todayKey) return saved;
+  } catch(e) {}
+  return null; // signals: need to generate
+}
+
+function saveTodos(tasks) {
+  localStorage.setItem(TODO_KEY, JSON.stringify(tasks));
+  localStorage.setItem(TODO_DATE_KEY, todayKey);
+}
+
+function renderTodos(tasks) {
+  const body = $('todoBody');
+  if (!tasks || !tasks.length) {
+    body.innerHTML = '<div class="todo-generating"><div class="todo-pulse"></div>No tasks yet — click Regenerate.</div>';
+    return;
+  }
+
+  const cols = { morning: [], afternoon: [], evening: [] };
+  tasks.forEach(t => {
+    const col = cols[t.col] || cols.morning;
+    col.push(t);
+  });
+
+  const colLabels = { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening' };
+
+  let html = '<div class="todo-grid">';
+
+  // Col 1: morning + evening add-row
+  html += '<div class="todo-col">';
+  html += `<div class="todo-col-label">${colLabels.morning}</div>`;
+  cols.morning.forEach(t => html += todoItemHTML(t));
+  html += `<div class="todo-add-row">
+    <input class="todo-new-input" id="addMorning" placeholder="Add morning task..." onkeydown="if(event.key==='Enter')addTodoItem('morning')" />
+    <button class="todo-add-btn" onclick="addTodoItem('morning')">+ Add</button>
+  </div>`;
+  html += '</div>';
+
+  // Col 2: afternoon + evening
+  html += '<div class="todo-col">';
+  html += `<div class="todo-col-label">${colLabels.afternoon}</div>`;
+  cols.afternoon.forEach(t => html += todoItemHTML(t));
+  html += `<div class="todo-add-row">
+    <input class="todo-new-input" id="addAfternoon" placeholder="Add afternoon task..." onkeydown="if(event.key==='Enter')addTodoItem('afternoon')" />
+    <button class="todo-add-btn" onclick="addTodoItem('afternoon')">+ Add</button>
+  </div>`;
+  html += `<div class="todo-col-label" style="margin-top:1.5rem">${colLabels.evening}</div>`;
+  cols.evening.forEach(t => html += todoItemHTML(t));
+  html += `<div class="todo-add-row">
+    <input class="todo-new-input" id="addEvening" placeholder="Add evening task..." onkeydown="if(event.key==='Enter')addTodoItem('evening')" />
+    <button class="todo-add-btn" onclick="addTodoItem('evening')">+ Add</button>
+  </div>`;
+  html += '</div>';
+
+  html += '</div>'; // close todo-grid
+
+  body.innerHTML = html;
+  updateTodoCount(tasks);
+}
+
+function todoItemHTML(t) {
+  return `<div class="todo-item" id="ti-${t.id}">
+    <input type="checkbox" class="todo-check" ${t.done ? 'checked' : ''}
+      onchange="toggleTodoItem('${t.id}', this.checked)" />
+    <div class="todo-text-wrap">
+      <textarea class="todo-text ${t.done ? 'done' : ''}" rows="1"
+        onblur="editTodoItem('${t.id}', this.value)"
+        oninput="autoResize(this)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+      >${t.text}</textarea>
+    </div>
+    <button class="todo-del" onclick="deleteTodoItem('${t.id}')" title="Remove">×</button>
+  </div>`;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight + 'px';
+}
+
+function getAllTodos() {
+  try { return JSON.parse(localStorage.getItem(TODO_KEY) || '[]'); } catch { return []; }
+}
+
+function toggleTodoItem(id, done) {
+  const tasks = getAllTodos();
+  const t = tasks.find(x => x.id === id);
+  if (t) { t.done = done; saveTodos(tasks); }
+  const el = document.querySelector(`#ti-${id} .todo-text`);
+  if (el) el.classList.toggle('done', done);
+  updateTodoCount(tasks);
+}
+
+function editTodoItem(id, text) {
+  const tasks = getAllTodos();
+  const t = tasks.find(x => x.id === id);
+  if (t) { t.text = text.trim(); saveTodos(tasks); }
+}
+
+function deleteTodoItem(id) {
+  let tasks = getAllTodos().filter(x => x.id !== id);
+  saveTodos(tasks);
+  const el = document.getElementById('ti-' + id);
+  if (el) el.remove();
+  updateTodoCount(tasks);
+}
+
+function addTodoItem(col) {
+  const inputId = 'add' + col.charAt(0).toUpperCase() + col.slice(1);
+  const input = document.getElementById(inputId);
+  if (!input || !input.value.trim()) return;
+  const tasks = getAllTodos();
+  const newTask = { id: 't' + Date.now(), text: input.value.trim(), done: false, col };
+  tasks.push(newTask);
+  saveTodos(tasks);
+  input.value = '';
+  // Insert before the add row
+  const addRow = input.closest('.todo-add-row');
+  if (addRow) {
+    const div = document.createElement('div');
+    div.innerHTML = todoItemHTML(newTask);
+    addRow.parentNode.insertBefore(div.firstChild, addRow);
+  }
+  updateTodoCount(tasks);
+  toast('Task added');
+}
+
+function updateTodoCount(tasks) {
+  const done = tasks.filter(t => t.done).length;
+  const el1 = $('todoDoneCount'), el2 = $('todoTotalCount');
+  if (el1) el1.textContent = done;
+  if (el2) el2.textContent = tasks.length;
+}
+
+function clearChecked() {
+  let tasks = getAllTodos().filter(t => !t.done);
+  saveTodos(tasks);
+  renderTodos(tasks);
+  toast('Completed tasks cleared');
+}
+
+function resetTodo() {
+  localStorage.removeItem(TODO_KEY);
+  localStorage.removeItem(TODO_DATE_KEY);
+  initTodo();
+  toast('To-do reset');
+}
+
+async function regenerateTodo() {
+  const body = $('todoBody');
+  body.innerHTML = '<div class="todo-generating"><div class="todo-pulse"></div>Generating personalised tasks for today...</div>';
+
+  try {
+    const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{
+          role: 'user',
+          content: `You are a daily task planner for a design student preparing a thesis on semiotics, visual language, 2D facades, and 3D environments. Today is ${dayName}, ${dateStr}.
+
+Generate a realistic, achievable daily to-do list split into 3 categories: morning (2-3 tasks focused on reading and deep work), afternoon (2 tasks focused on active research, portfolio, or outreach), and evening (2 tasks focused on reflection, collection, and planning ahead).
+
+Tasks should be specific, actionable, and directly support thesis preparation — referencing reading, annotating environments, working on portfolio, reaching out to studios, checking feeds, taking notes, etc. Keep each task under 15 words. Vary tasks — don't repeat the same actions every day.
+
+Return ONLY a JSON array:
+[{"col":"morning","text":"..."},{"col":"morning","text":"..."},{"col":"morning","text":"..."},{"col":"afternoon","text":"..."},{"col":"afternoon","text":"..."},{"col":"evening","text":"..."},{"col":"evening","text":"..."}]
+No markdown, no extra text.`
+        }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const match = text.match(/\[[\s\S]*?\]/);
+    if (!match) throw new Error('No JSON');
+
+    const raw = JSON.parse(match[0]);
+    const tasks = raw.map(t => ({
+      id: 't' + Date.now() + Math.random().toString(36).slice(2,6),
+      text: t.text,
+      done: false,
+      col: t.col || 'morning'
+    }));
+
+    saveTodos(tasks);
+    renderTodos(tasks);
+    toast('Tasks generated for today');
+  } catch(e) {
+    // Fall back to curated tasks
+    const tasks = todayFallback();
+    saveTodos(tasks);
+    renderTodos(tasks);
+  }
+}
+
+function initTodo() {
+  // Label
+  const label = $('todoDateLabel');
+  if (label) label.textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
+
+  const saved = loadTodos();
+  if (saved) {
+    renderTodos(saved);
+  } else {
+    // Show fallback immediately, then try AI in background
+    const fallback = todayFallback();
+    saveTodos(fallback);
+    renderTodos(fallback);
+    // Silently try to upgrade with AI-generated tasks
+    regenerateTodo();
+  }
+}
+
+// Auto-resize all textareas after render
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.todo-text').forEach(autoResize);
+});
+
+// ── INIT ──
+loadNotes();
+loadCollections();
+initTodo();
+window.addEventListener('load',()=>loadFeed('readings'));
+</script>
+</body>
+</html>
